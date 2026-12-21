@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AttendReg — Student & Teacher Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= 1. LOGIN SCREEN ================= -->
+  <section id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <h1>AttendReg</h1>
+      <p class="subtitle">Attendance Regulation Portal (100 Students)</p>
+
+      <div class="role-switch">
+        <button type="button" class="role-btn active" data-role="student">Student Login</button>
+        <button type="button" class="role-btn" data-role="teacher">Teacher Login</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label id="userLabel" for="loginUser">Roll Number</label>
+          <input type="text" id="loginUser" placeholder="e.g. STU-001" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" placeholder="Enter password" required />
+        </div>
+        <p id="loginError" class="error-text"></p>
+        <button type="submit" class="btn primary full-btn">Sign In</button>
+      </form>
+
+      <div class="demo-hint" id="demoHint">
+        <strong>Demo Student:</strong> <code>STU-001</code> (or STU-001 to STU-100) / Password: <code>student123</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. TEACHER INTERFACE ================= -->
+  <div id="teacherView" class="hidden">
+    <header class="topbar">
+      <div>
+        <h1>AttendReg — Teacher Panel</h1>
+        <p>Manage daily attendance & 75% regulation</p>
+      </div>
+      <div class="header-actions">
+        <div class="threshold-box">
+          <label for="thresholdInput">Min. (%):</label>
+          <input type="number" id="thresholdInput" value="75" min="1" max="100" />
+        </div>
+        <button class="btn danger" id="teacherLogoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="roster">Daily Roster</button>
+      <button class="tab-btn" data-tab="report">Regulation Report</button>
+      <button class="tab-btn" data-tab="students">Manage Students</button>
+    </nav>
+
+    <main class="container">
+      <!-- TAB 1: DAILY ROSTER -->
+      <section id="tab-roster" class="tab-panel active">
+        <div class="toolbar">
+          <div class="group">
+            <label for="datePicker">Date:</label>
+            <input type="date" id="datePicker" />
+            <input type="text" id="rosterSearch" placeholder="Search name or roll..." />
+            <select id="sectionFilter">
+              <option value="ALL">All Sections</option>
+              <option value="A">Section A</option>
+              <option value="B">Section B</option>
+            </select>
+          </div>
+          <button class="btn primary" id="markAllBtn">Mark All Present</button>
+        </div>
+
+        <div class="stats-row" id="dailyStats"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Section</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: REGULATION REPORT -->
+      <section id="tab-report" class="tab-panel">
+        <div class="toolbar">
+          <div class="group">
+            <select id="reportFilter">
+              <option value="ALL">All Students</option>
+              <option value="ELIGIBLE">Eligible</option>
+              <option value="WARNING">Warning</option>
+              <option value="CRITICAL">Critical</option>
+            </select>
+          </div>
+          <button class="btn primary" id="exportCsvBtn">Export CSV Report</button>
+        </div>
+
+        <div class="stats-row" id="reportStats"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Section</th>
+                <th>P / L / A</th>
+                <th>Total Days</th>
+                <th>Attendance %</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="reportBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: MANAGE STUDENTS -->
+      <section id="tab-students" class="tab-panel">
+        <form id="addStudentForm" class="card-form">
+          <h3>Add New Student</h3>
+          <div class="form-row">
+            <input type="text" id="newRoll" placeholder="Roll No (e.g. STU-101)" required />
+            <input type="text" id="newName" placeholder="Full Name" required />
+            <select id="newSection">
+              <option value="A">Section A</option>
+              <option value="B">Section B</option>
+            </select>
+            <button type="submit" class="btn primary">Add Student</button>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <p id="studentCountText"></p>
+          <button class="btn danger" id="resetDataBtn">Reset to 100 Sample Students</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Section</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= 3. STUDENT INTERFACE ================= -->
+  <div id="studentView" class="hidden">
+    <header class="topbar student-bar">
+      <div>
+        <h1 id="stuWelcomeName">Welcome</h1>
+        <p id="stuWelcomeMeta"></p>
+      </div>
+      <button class="btn danger" id="studentLogoutBtn">Logout</button>
+    </header>
+
+    <main class="container">
+      <div id="stuAlertBox" class="alert-box"></div>
+      <div class="stats-row" id="stuStatsRow"></div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Your Attendance History</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="stuHistoryBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
